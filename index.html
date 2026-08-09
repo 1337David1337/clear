@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Clear — трекер долгов</title>
+    <meta
+      name="description"
+      content="Минималистичный трекер кредитов с прогрессом, прогнозом и историей платежей"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="atmosphere" aria-hidden="true">
+      <span class="atmosphere-glow glow-a"></span>
+      <span class="atmosphere-glow glow-b"></span>
+      <span class="atmosphere-glow glow-c"></span>
+    </div>
+
+    <header class="site-header">
+      <div class="site-header-inner">
+        <div class="brand">Clear</div>
+        <div class="header-actions">
+          <button type="button" class="icon-btn theme-btn" id="themeBtn" aria-label="Тема">
+            <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M21 14.3A8.5 8.5 0 0 1 9.7 3 7 7 0 1 0 21 14.3Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8" />
+              <path
+                d="M12 3v1.8M12 19.2V21M3 12h1.8M19.2 12H21M5.6 5.6l1.3 1.3M17.1 17.1l1.3 1.3M18.4 5.6l-1.3 1.3M6.9 17.1l-1.3 1.3"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+          <button type="button" class="ghost-btn" id="importBtn" hidden>Импорт</button>
+          <button type="button" class="ghost-btn" id="exportBtn" hidden>Экспорт</button>
+          <input type="file" id="importFile" accept="application/json,.json" hidden />
+        </div>
+      </div>
+    </header>
+
+    <div class="reminder" id="reminder" hidden>
+      <p class="reminder-text" id="reminderText"></p>
+      <button type="button" class="text-btn" id="reminderPayBtn">Внести</button>
+      <button type="button" class="icon-btn reminder-close" id="reminderClose" aria-label="Скрыть">
+        ×
+      </button>
+    </div>
+
+    <main>
+      <section class="hero" id="hero">
+        <h1 class="hero-brand">Clear</h1>
+        <p class="hero-line" id="heroLine">Закрывай долги. Возвращай спокойствие</p>
+        <p class="hero-sub" id="heroSub">
+          Добавь кредиты — и прогресс станет видимым
+        </p>
+        <div class="hero-cta">
+          <button type="button" class="primary-btn" id="addDebtBtn">Добавить кредит</button>
+        </div>
+
+        <div class="overall" id="overall" hidden>
+          <div class="overall-meta">
+            <span id="overallLabel">Общий прогресс</span>
+            <span id="overallPercent">0%</span>
+          </div>
+          <div class="bar overall-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+            <div class="bar-fill" id="overallFill"></div>
+          </div>
+          <p class="overall-stats" id="overallStats"></p>
+        </div>
+      </section>
+
+      <section class="focus-section" id="focusSection" hidden>
+        <div class="focus-panel">
+          <div class="focus-copy">
+            <p class="chart-kicker">В фокусе</p>
+            <h2 class="focus-title" id="focusTitle">—</h2>
+            <p class="focus-sub" id="focusSub"></p>
+          </div>
+          <button type="button" class="primary-btn" id="focusPayBtn">Внести</button>
+        </div>
+      </section>
+
+      <section class="insights-section" id="insightsSection" hidden>
+        <div class="insight insight--freedom">
+          <p class="chart-kicker">Дата свободы</p>
+          <p class="insight-value" id="forecastDate">—</p>
+          <p class="insight-sub" id="forecastSub"></p>
+        </div>
+        <div class="insight">
+          <p class="chart-kicker">Темп</p>
+          <p class="insight-value" id="paceValue">—</p>
+          <p class="insight-sub" id="paceSub"></p>
+        </div>
+        <div class="insight">
+          <p class="chart-kicker">Серия</p>
+          <p class="insight-value" id="streakValue">—</p>
+          <p class="insight-sub" id="streakSub"></p>
+        </div>
+      </section>
+
+      <section class="schedule-section" id="scheduleSection" hidden>
+        <div class="section-head">
+          <h2>Ближайшие платежи</h2>
+          <span class="section-note" id="scheduleNote">45 дней</span>
+        </div>
+        <div class="schedule-panel">
+          <div class="schedule-summary" id="scheduleSummary"></div>
+          <div class="schedule-list" id="scheduleList"></div>
+        </div>
+      </section>
+
+      <section class="chart-section" id="chartSection" hidden>
+        <div class="section-head">
+          <h2>Динамика</h2>
+          <span class="section-note" id="chartNote">Остаток</span>
+        </div>
+        <div class="chart-panel">
+          <div class="chart-head">
+            <div>
+              <p class="chart-kicker">Остаток долга</p>
+              <p class="chart-value" id="chartValue">—</p>
+            </div>
+            <p class="chart-delta" id="chartDelta"></p>
+          </div>
+          <div class="chart-canvas" id="chartCanvas" role="img" aria-label="График остатка долга"></div>
+          <div class="chart-axis" id="chartAxis"></div>
+
+          <div class="months-block">
+            <div class="chart-head">
+              <div>
+                <p class="chart-kicker">Внесения по месяцам</p>
+                <p class="months-value" id="monthsValue">—</p>
+              </div>
+              <p class="chart-delta" id="monthsDelta"></p>
+            </div>
+            <div class="months-chart" id="monthsChart" role="img" aria-label="Внесения по месяцам"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="play-section" id="playSection" hidden>
+        <div class="section-head">
+          <h2>Цели</h2>
+          <button type="button" class="text-btn" id="editGoalBtn">Цель и награда</button>
+        </div>
+        <div class="play-panel">
+          <div class="mission">
+            <div class="mission-top">
+              <div>
+                <p class="chart-kicker">Цель месяца</p>
+                <p class="mission-value" id="missionValue">—</p>
+              </div>
+              <p class="mission-status" id="missionStatus"></p>
+            </div>
+            <div class="bar level-bar">
+              <div class="bar-fill" id="missionFill"></div>
+            </div>
+            <p class="mission-sub" id="missionSub"></p>
+
+            <div class="reward-card" id="rewardCard">
+              <div class="reward-copy">
+                <p class="chart-kicker" id="rewardKicker">Награда месяца</p>
+                <p class="reward-title" id="rewardTitle">Добавь хотелку</p>
+                <p class="reward-sub" id="rewardSub">
+                  Маленький подарок себе после выполнения цели
+                </p>
+              </div>
+              <button type="button" class="primary-btn" id="claimRewardBtn" hidden>
+                Забрать
+              </button>
+            </div>
+          </div>
+
+          <div class="path-block">
+            <p class="chart-kicker">Путь к свободе</p>
+            <div class="path" id="pathTrack" aria-label="Вехи погашения"></div>
+          </div>
+
+          <div class="trophy-block">
+            <p class="chart-kicker">Трофеи</p>
+            <div class="trophies" id="trophiesList"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="debts" id="debtsSection" hidden>
+        <div class="section-head">
+          <h2>Активные</h2>
+          <button type="button" class="text-btn" id="addDebtBtnSecondary">+ Ещё</button>
+        </div>
+        <div class="debt-list" id="activeList"></div>
+      </section>
+
+      <section class="activity-section" id="activitySection" hidden>
+        <div class="section-head">
+          <h2>Лента</h2>
+          <span class="section-note" id="activityNote">Платежи</span>
+        </div>
+        <div class="activity-list" id="activityList"></div>
+      </section>
+
+      <section class="debts closed-section" id="closedSection" hidden>
+        <div class="section-head">
+          <h2>Закрытые</h2>
+        </div>
+        <div class="debt-list" id="closedList"></div>
+      </section>
+    </main>
+
+    <dialog class="modal" id="debtModal">
+      <form method="dialog" id="debtForm" class="modal-panel">
+        <header class="modal-head">
+          <h3 id="modalTitle">Новый кредит</h3>
+          <button type="button" class="icon-btn" id="closeDebtModal" aria-label="Закрыть">
+            ×
+          </button>
+        </header>
+
+        <label class="field">
+          <span>Название</span>
+          <input
+            type="text"
+            name="name"
+            required
+            maxlength="80"
+            placeholder="Например, Тинькофф"
+            autocomplete="off"
+          />
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Изначальная сумма</span>
+            <input
+              type="number"
+              name="original"
+              required
+              min="1"
+              step="0.01"
+              placeholder="100000"
+            />
+          </label>
+          <label class="field">
+            <span>Текущий остаток</span>
+            <input
+              type="number"
+              name="remaining"
+              required
+              min="0"
+              step="0.01"
+              placeholder="100000"
+            />
+          </label>
+        </div>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Ставка % <em>опц.</em></span>
+            <input type="number" name="rate" min="0" step="0.01" placeholder="19.9" />
+          </label>
+          <label class="field">
+            <span>Мин. платёж <em>опц.</em></span>
+            <input type="number" name="minPayment" min="0" step="0.01" placeholder="5000" />
+          </label>
+        </div>
+
+        <div class="field-row">
+          <label class="field">
+            <span>День платежа <em>1–28</em></span>
+            <input
+              type="number"
+              name="paymentDay"
+              min="1"
+              max="28"
+              step="1"
+              placeholder="5"
+            />
+          </label>
+          <label class="field">
+            <span>Второй день <em>если 2 раза</em></span>
+            <input
+              type="number"
+              name="paymentDay2"
+              min="1"
+              max="28"
+              step="1"
+              placeholder="20"
+            />
+          </label>
+        </div>
+
+        <footer class="modal-actions">
+          <button type="button" class="ghost-btn" id="cancelDebtModal">Отмена</button>
+          <button type="submit" class="primary-btn">Сохранить</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="payModal">
+      <form method="dialog" id="payForm" class="modal-panel">
+        <header class="modal-head">
+          <h3>Платёж</h3>
+          <button type="button" class="icon-btn" id="closePayModal" aria-label="Закрыть">
+            ×
+          </button>
+        </header>
+        <p class="modal-hint" id="payHint"></p>
+        <label class="field">
+          <span>Сумма платежа</span>
+          <input type="number" name="amount" required min="0.01" step="0.01" placeholder="5000" />
+        </label>
+        <div class="quick-amounts" id="quickAmounts"></div>
+        <footer class="modal-actions">
+          <button type="button" class="ghost-btn" id="cancelPayModal">Отмена</button>
+          <button type="submit" class="primary-btn">Записать</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="goalModal">
+      <form method="dialog" id="goalForm" class="modal-panel">
+        <header class="modal-head">
+          <h3>Цель и награда</h3>
+          <button type="button" class="icon-btn" id="closeGoalModal" aria-label="Закрыть">
+            ×
+          </button>
+        </header>
+        <p class="modal-hint">
+          Сначала цель по долгу. Награду забираешь только после выполнения — так работает дофамин
+        </p>
+        <label class="field">
+          <span>Погасить в этом месяце</span>
+          <input type="number" name="goal" required min="1" step="1" placeholder="20000" />
+        </label>
+        <div class="field">
+          <span>Как часто вносишь</span>
+          <div class="seg-control" role="group" aria-label="Частота взносов">
+            <label class="seg-option">
+              <input type="radio" name="payTimes" value="1" />
+              <span>1 раз в месяц</span>
+            </label>
+            <label class="seg-option">
+              <input type="radio" name="payTimes" value="2" checked />
+              <span>2 раза в месяц</span>
+            </label>
+          </div>
+          <p class="field-hint" id="payTimesHint">Цель делится на 2 взноса — удобно под аванс и зарплату</p>
+        </div>
+        <label class="field">
+          <span>Хотелка-награда</span>
+          <input
+            type="text"
+            name="rewardName"
+            maxlength="80"
+            placeholder="Например, ужин в любимом месте"
+            autocomplete="off"
+          />
+        </label>
+        <label class="field">
+          <span>Бюджет награды <em>опц.</em></span>
+          <input type="number" name="rewardCost" min="0" step="1" placeholder="1500" />
+        </label>
+        <footer class="modal-actions">
+          <button type="button" class="ghost-btn" id="cancelGoalModal">Отмена</button>
+          <button type="submit" class="primary-btn">Сохранить</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="summaryModal">
+      <div class="modal-panel summary-panel">
+        <header class="modal-head">
+          <h3 id="summaryTitle">Итог месяца</h3>
+          <button type="button" class="icon-btn" id="closeSummaryModal" aria-label="Закрыть">
+            ×
+          </button>
+        </header>
+        <p class="modal-hint" id="summaryHint"></p>
+        <div class="summary-grid" id="summaryGrid"></div>
+        <footer class="modal-actions">
+          <button type="button" class="primary-btn" id="summaryOkBtn">Хорошо</button>
+        </footer>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" hidden></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
